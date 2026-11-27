@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between the Love...🥰</title>
+<style>
+:root{--pink:#ff6fae;--lav:#b8a4ff;--ink:#44334e}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff0f7,#f2efff);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;position:sticky;top:0;background:#ffffffd9;backdrop-filter:blur(10px);z-index:5}
+h1{font-size:clamp(22px,5vw,36px);margin:10px 0;color:#d94d91}.dots{border:0;background:#f8e2f0;border-radius:14px;font-size:26px;padding:2px 14px;cursor:pointer}
+main{max-width:850px;margin:24px auto;padding:0 16px}.card{background:#ffffffeb;border:1px solid #f4d9eb;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #7c4b7912}
+button,.btn{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(100deg,var(--pink),var(--lav));color:white;font-weight:700;cursor:pointer;margin:5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #e8cfe2;border-radius:12px;margin:8px 0;font:inherit}
+.hidden{display:none!important}.menu{position:absolute;right:16px;top:58px;background:white;padding:10px;border-radius:14px;box-shadow:0 8px 28px #3333}
+.menu button{display:block;width:100%}.hero{text-align:center}.hero img{width:min(230px,65vw);aspect-ratio:1;border-radius:24px;object-fit:cover;border:5px solid white;box-shadow:0 8px 30px #8e65a544}
+.muted{color:#806f86}.question{padding:16px;border-radius:16px;background:#fff7fb;margin:14px 0}.option{display:block;text-align:left;width:100%;background:#f4eafa;color:#513d5d}
+.option.selected{outline:3px solid var(--pink)}.progress{height:8px;background:#eee;border-radius:8px;overflow:hidden}.progress span{display:block;height:100%;background:var(--pink)}
+.heart{font-size:100px;line-height:1;color:#ff75aa;position:relative;display:inline-block}.result{text-align:center}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.media-grid img,.media-grid video{width:100%;border-radius:12px}
+.chat{height:48vh;overflow:auto;background:#fff7fb;border-radius:16px;padding:12px}.bubble{padding:10px 14px;border-radius:15px;background:#f0e8ff;margin:8px 0;max-width:85%}.bubble.mine{margin-left:auto;background:#ffe3f0}
+footer{text-align:center;padding:25px;color:#927c91;font-size:13px}
+</style></head>
+<body>
+<header><strong>Between the Love...🥰</strong><button class="dots" id="dots">⋮</button><div class="menu hidden" id="menu"><button id="loginOpen">Log In</button></div></header>
+<main>
+<section id="entry" class="card hero"><h1>❤️ Welcome ❤️</h1><p>Just a little birthday space made with care.</p><input id="entryPass" type="password" placeholder="Enter website password"><button id="entryBtn">Enter</button><p id="entryErr" class="muted"></p></section>
+<section id="home" class="hidden">
+<div class="card hero"><img src="/profile.jpg" alt="Between the Love profile photo"><h1>Between the Love...🥰</h1><p>For Mohana Rubha ❣️</p></div>
+<div class="card"><h2>Choose where to go</h2><button id="surveyOpen">Survey</button><button id="quizOpen">Quiz</button></div>
+<div id="memberArea" class="card hidden"><h2>Personal space ❣️</h2><button id="mediaOpen">📸 Personal Image</button><button id="chatOpen">💬 Chatting</button><button id="adminOpen" class="hidden">Admin Dashboard</button><button id="logout">Log Out</button></div>
+</section>
+<section id="login" class="card hidden"><h2>Log In</h2><select id="username"><option>ADMIN</option><option>MohanaRubha</option></select><input id="loginPass" type="password" placeholder="Password"><button id="loginBtn">Log In</button><button class="secondary" data-back>Back</button><p id="loginErr"></p></section>
+<section id="survey" class="card hidden"><h2>Survey ❣️</h2><div class="progress"><span id="surveyProgress" style="width:0%"></span></div><h3 id="surveyPrompt"></h3><div id="surveyAnswer"></div><button id="surveyNext">Continue</button><p id="surveyErr"></p></section>
+<section id="quiz" class="card hidden"><h2>❤️ ABISHEK'S PERSONAL QUIZ ❤️</h2><p class="muted">Just for Mohana Rubha...❣️ · 29 questions</p><div id="quizQuestions"></div><button id="quizSubmit">Submit Quiz</button><div id="quizResult" class="result hidden"></div></section>
+<section id="media" class="card hidden"><h2>📸 Personal Image</h2><p>Photos and videos shared in this private space.</p><input id="mediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"><button id="uploadMedia">Add Photo / Video</button><div id="mediaGrid" class="media-grid"></div><button data-back>Back</button></section>
+<section id="chat" class="card hidden"><h2>💬 ADMIN ↔ MohanaRubha</h2><div id="chatLog" class="chat"></div><textarea id="chatText" rows="2" placeholder="Write a message..."></textarea><button id="sendChat">Send</button><button data-back>Back</button></section>
+<section id="admin" class="card hidden"><h2>ADMIN Dashboard</h2><h3>Survey submissions</h3><div id="surveyAdmin"></div><h3>Quiz results</h3><div id="quizAdmin"></div><button data-back>Back</button></section>
+</main><footer>Made for a birthday surprise ❣️</footer>
+<script>
+const $=id=>document.getElementById(id), sections=["entry","home","login","survey","quiz","media","chat","admin"];
+function show(id){sections.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("menu").classList.add("hidden");}
+let user=null, surveyIndex=0, surveyAnswers={}, quizAnswers={};
+const prompts=[
+"Hi... Are you Mohana Rubha...!","Hello... Can we start the survey...!","OK... Let's talk about your best friend Abishek... Wait... Is he your best friend?","If you think that he is a better friend to you...!","Did you know... He is always thinking about you... Did you ever think about why he is thinking about you...?","Anytime, did you feel that he loves you...?","Ahh...! Did you have any extra feelings for him...?","OK, then did you ever think that he is a \"fake and wrong person\" in your life...?","Wait... It's just for fun... Don't take it too seriously... Did you take it seriously...?","OK... First, wish you a happy birthday... Why is he very happy with you...? He has some pain... But he never shows it to you... And wait, did you ever tell a lie to him...?","Ohh... Neenga avan kitta edhavathu solla nenachu, adha solla bayandhu irukkingala...?","Ahh... Avanum appadi irukkalam... Avan appadi edhavathu solla nenachu sollama iruppana-nu yosichirukkingala...?","OK... Then, avan appadi edhavathu solla nenachu sollama irundha, avan manasa purinjikka try pannirukkingala...?","Avan unna purinjikka nenaichirukkiya...?","Oruthanga manasa purinjikkuradhu romba kashtam dhaan. Avanga manasula ulladha veliya sollama irundha, adha purinjikkuradhu romba kashtam.","Seri... Adhellam vidu. Avan un manasa ennaikkavadhu kashtapaduthirukkana...?","Avan un manasa kashtapaduthina paduthattum... Vera... Nee ennaikkavadhu pannirukkiya... Adha manasa thottu sollu...!","Oh... Ippadi rendu perum manasula ulladha vachukittu kashtapadama, adhukku maathi share pannikkitta unga relationship innum strong aagum.","Ahh... Nee unga relationship strong aaga nenaichirukkiya...?","Unakku avan kooda irukka pidikkuma, pidikkadha... Avanum neeyum same college-la irundha nalla irukkumnu nenaichiya... Adhula unakku viruppam irukka...?","Oh... Unga veetla othukka maattangala...?","Vera state pora aasaiya...?","Avana nee future-la thaniya vittuttu poitta, avan enna pannuvannu nenaikkiriya...? I think avan kandippa manasa vitturuvaan... Aluvaan... Nee enna nenaikkira? Avan aluvaana, maattaana...?","Appadi oru vela nadandha nee feel pannuviya...?","Unmaiyave nee appadi poiviya...?","OK... Avan un mela unmaiyave paasam vachirukkaan-nu nenaikkiriya...?","Nee vachirukkiya...?","OK.... survey\nInimelum pesu, enna... Unna vida indha ulagathula avanukku yaarume mukkiyam kidayadhu...\nAvan chinna thappu, periya thappu edhu pannirundhaalum mannichidu...","OK... Idhoda indha survey mudiyudhu... Pesunadha marakkama avanukku nee... Unakku avanum solla thevai illa...\n\nBecause... Avan unakkaga dhaan irukkaan...\n\nGOOD BYE!!!\n\nAvanum neeyum sandai pottukittalum, ini jolly-ah irunga.\n\nIni happy life-ku vaalthukkal...\n\nInnaikku unakku 17 age start aagudhu. Inime ellam fresh-ah irukkum...\n\nWish you a Happy Birthday...!!!"
+];
+function renderSurvey(){ $("surveyPrompt").textContent=prompts[surveyIndex]; $("surveyProgress").style.width=((surveyIndex+1)/prompts.length*100)+"%"; const box=$("surveyAnswer");box.innerHTML=""; if(surveyIndex!==0&&surveyIndex!==1&&surveyIndex!==3&&surveyIndex!==14&&surveyIndex!==17&&surveyIndex!==27&&surveyIndex!==28){const t=document.createElement("textarea");t.placeholder="Your answer (optional)...";t.value=surveyAnswers[surveyIndex]||"";t.oninput=()=>surveyAnswers[surveyIndex]=t.value;box.append(t);} $("surveyNext").textContent=surveyIndex===prompts.length-1?"Finish Survey":"Continue";}
+const questions=[
+["Who is Abishek's best friend after Mohana Rubha?",["Althaap","Rithish","Pragadhish","Shubha"],2],
+["What is the birth time of Abishek?",["4:19","4:55","4:26","4:45"],1],
+["What is Abishek's favourite 11th group?",["Bio Maths","C.A","C.S","Pure Science"],2],
+["Which word is mostly used by Abishek to mention Mohana Rubha?",["Mamitha Thangachi","Rubieee","Akkka","Rose Milk"],3],
+["What is Abishek's 10th class public exam mark?",["418","415","480","435"],0],
+["What was Abishek's weight before starting to lose his belly?",["58 kg","60 kg","80 kg","55 kg"],0],
+["What is Abishek's favourite love movie?",["Shaa Jagan","Love Today","Oh My Kadavule","Jayam"],3],
+["Who is Abishek's third girl friend?",["Jaya Sri","Neha Sri","Mohana Rubha","No One"],2],
+["What is the first food that Mohana Rubha fed to Abishek?",["Bumbli mass","Vadai","Mango","Nothing was fed by Mohana Rubha to Abishek"],0],
+["What is Abishek's favourite number?",["2926","2911","2624","4097"],3],
+["What is Abishek's favourite person's birthday date?",["29/11","24/10","16/01","26/10"],0],
+["What is Abishek's favourite cricket team?",["CSK","MI","RCB","RR"],2],
+["What is Abishek's fear?",["Chromosome","Ghost","Mohana Rubha","He hasn't any fear"],2],
+["What is the highest-viewed short video on Abishek's YouTube channel?",["Akkka meme","Love or Friendship","Premalu Short","Marry Me?"],2],
+["Which place does Abishek want to make a trip to with his favourite person, Mohana Rubha?",["Cherry Blossom","Taj Mahal","Paris","Goa Beach"],0],
+["What is the relationship with Mohana Rubha for Abishek?",["Akkka","Best Friend","Mom","All relationships in his life"],3],
+["Which thing is mostly admired by Abishek about Mohana Rubha?",["Her eyes","Her smile","Her dimple","Her body shaping"],1],
+["Which thing does Abishek mostly regret?",["Dad-side relation","Low age","Long-distance relationship","Nothing"],1],
+["What is a dream of Abishek?",["To marry Mohana Rubha","To become an Air Force Commander","To spend all the time with Mohana Rubha","a), b)"],2],
+["What is the first place that Mohana and Abishek met?",["Mohana Rubha's house","Street","Marriage","Baby shower"],0],
+["What is the dress colour of Abishek and Mohana Rubha at their first meet?",["Red, Blue","Blue, Black","Sky Blue, Grey","Green, Blue"],2],
+["What was the first talk between Abishek and Mohana Rubha (2026)?",["Naan Mariyadhalam kudukka maaten, Naan adhalam kekkave illaye...!","Enna da? Onnum illa!","Indha da! Hmm!!!","Abi Akka varalaya, illa..."],3],
+["Which day was it when Abishek and Mohana Rubha had their first talk?",["Tuesday","Saturday","Wednesday","Sunday"],2],
+["Why didn't Abishek have more best friends?",["His character","His looks","His overconfidence","He has friends...!"],0],
+["Why is Mohana Rubha a very important person in Abishek's life?",["Because he loves Mohana Rubha...!!!","He has some reasons (some things he wants from her, like precious things or just for time pass)...!","She is the only person who talks to him with good and happy feelings...!!!","Because he feels better caring person is her...!!!"],[2,3]],
+["What is the most important thing about Mohana Rubha for Abishek?",["Her colour (skin tone) (beautifulness)","Her happiness","Her exam marks","Her friends"],1],
+["Why does Abishek do the things that Mohana Rubha asks him to do?",["Because he has love with her...!","Because he expects some return gifts...!!!","Because he has some feelings like she is his Queen!!!","She says, He does!"],2],
+["What is common between Mohana Rubha and Abishek?",["Favourite items","Favourite foods","Handwriting","Anything was common"],3],
+["(The Last Question) When Abishek loves Mohana Rubha, what will you say for his proposal?! (Just Fun)",["Yes...!","No...!","I want time","It's possible in future... Now go and study... And reach 18+ age... And I will accept."],[0,1,2,3]]
+];
+const letters=["a","b","c","d"];
+function renderQuiz(){const root=$("quizQuestions");root.innerHTML="";questions.forEach((q,i)=>{const d=document.createElement("div");d.className="question";d.innerHTML=`<b>${i+1}. ${q[0]}</b>`;q[1].forEach((op,j)=>{const b=document.createElement("button");b.className="option";b.textContent=letters[j]+") "+op;b.onclick=()=>{if(i===24||i===28){quizAnswers[i]??=[];if(quizAnswers[i].includes(j))quizAnswers[i]=quizAnswers[i].filter(x=>x!==j);else quizAnswers[i].push(j);}else quizAnswers[i]=j;[...d.querySelectorAll("button")].forEach((x,k)=>x.classList.toggle("selected",i===24||i===28?quizAnswers[i]?.includes(k):quizAnswers[i]===k));};d.append(b);});root.append(d);});}
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:opts.body instanceof FormData?{}:{"Content-Type":"application/json",...(opts.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Something went wrong");return data;}
+$("dots").onclick=()=>$("menu").classList.toggle("hidden");$("loginOpen").onclick=()=>show("login");
+$("entryBtn").onclick=async()=>{try{await api("/api/entry",{method:"POST",body:JSON.stringify({password:$("entryPass").value})});show("home");}catch(e){$("entryErr").textContent=e.message;}};
+$("loginBtn").onclick=async()=>{try{const x=await api("/api/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("loginPass").value})});user=x.user;$("memberArea").classList.remove("hidden");$("adminOpen").classList.toggle("hidden",user.role!=="ADMIN");show("home");}catch(e){$("loginErr").textContent=e.message;}};
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));
+$("surveyOpen").onclick=()=>{surveyIndex=0;surveyAnswers={};renderSurvey();show("survey");};
+$("surveyNext").onclick=async()=>{if(surveyIndex<prompts.length-1){surveyIndex++;renderSurvey();}else{try{await api("/api/survey",{method:"POST",body:JSON.stringify({answers:surveyAnswers})});alert("Survey completed. Thank you! ❣️");show("home");}catch(e){$("surveyErr").textContent=e.message;}}};
+$("quizOpen").onclick=()=>{quizAnswers={};renderQuiz();$("quizResult").classList.add("hidden");show("quiz");};
+$("quizSubmit").onclick=async()=>{try{const a=Array.from({length:29},(_,i)=>quizAnswers[i]??null);const r=await api("/api/quiz",{method:"POST",body:JSON.stringify({answers:a})});$("quizResult").classList.remove("hidden");$("quizResult").innerHTML=`<div class="heart">♥</div><h2>${r.percent}%</h2><p>${r.score} out of ${r.total} correct</p>`;}catch(e){alert(e.message);}};
+$("mediaOpen").onclick=async()=>{show("media");await loadMedia();};
+async function loadMedia(){const list=await api("/api/media");$("mediaGrid").innerHTML="";list.forEach(m=>{const el=document.createElement(m.mimetype.startsWith("video/")?"video":"img");el.src=m.url;if(el.tagName==="VIDEO")el.controls=true;$("mediaGrid").append(el);});}
+$("uploadMedia").onclick=async()=>{const f=$("mediaFile").files[0];if(!f)return alert("Choose a photo or video first.");const fd=new FormData();fd.append("file",f);try{await api("/api/media",{method:"POST",body:fd});$("mediaFile").value="";await loadMedia();}catch(e){alert(e.message);}};
+$("chatOpen").onclick=async()=>{show("chat");await loadChat();};
+async function loadChat(){const msgs=await api("/api/messages");$("chatLog").innerHTML="";msgs.forEach(m=>{const d=document.createElement("div");d.className="bubble"+(m.sender===user?.username?" mine":"");d.textContent=m.sender+": "+m.body;$("chatLog").append(d);});$("chatLog").scrollTop=$("chatLog").scrollHeight;}
+$("sendChat").onclick=async()=>{try{await api("/api/messages",{method:"POST",body:JSON.stringify({body:$("chatText").value})});$("chatText").value="";await loadChat();}catch(e){alert(e.message);}};
+setInterval(()=>{if(!$("chat").classList.contains("hidden")&&user)loadChat().catch(()=>{});},4000);
+$("adminOpen").onclick=async()=>{show("admin");const d=await api("/api/admin/data");$("surveyAdmin").textContent=JSON.stringify(d.surveys,null,2);$("quizAdmin").textContent=JSON.stringify(d.quizzes,null,2);};
+$("logout").onclick=async()=>{await api("/api/logout",{method:"POST"});user=null;$("memberArea").classList.add("hidden");show("home");};
+api("/api/status").then(s=>{if(s.entry){show("home");if(s.user){user=s.user;$("memberArea").classList.remove("hidden");$("adminOpen").classList.toggle("hidden",user.role!=="ADMIN");}}}).catch(()=>{});
+</script></body></html>
